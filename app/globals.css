@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-noto-sans), var(--font-noto-devanagari), system-ui, -apple-system, sans-serif;
+}
+
+html,
+body {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
