@@ -8,7 +8,15 @@ import type { MemberFilter } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
-const VALID_FILTERS = new Set<MemberFilter>(['all', 'expiring', 'dues', 'expired']);
+const VALID_FILTERS = new Set<MemberFilter>([
+  'all',
+  'expiring',
+  'overdue',
+  'overdue30',
+  'dues',
+  'expired',
+  'inactive',
+]);
 
 export async function GET(request: Request) {
   const auth = await requireAdminApi();
@@ -28,6 +36,8 @@ export async function GET(request: Request) {
     'member_code',
     'name',
     'mobile',
+    'status',
+    'verified',
     'language',
     'plan',
     'start_date',
@@ -36,6 +46,7 @@ export async function GET(request: Request) {
     'paid',
     'due',
     'days_left',
+    'overdue_days',
   ];
 
   const csv = toCsv(
@@ -44,6 +55,8 @@ export async function GET(request: Request) {
       r.member_code,
       r.person_name,
       r.mobile,
+      r.person_status,
+      r.mobile_verified ? 'yes' : 'no',
       r.language,
       r.plan_name,
       r.start_date,
@@ -52,6 +65,7 @@ export async function GET(request: Request) {
       r.paid,
       r.due,
       r.days_left,
+      r.overdue_days,
     ]),
   );
 

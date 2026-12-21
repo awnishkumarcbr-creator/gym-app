@@ -3,24 +3,25 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { getMessages, type Messages } from '@/lib/i18n/messages';
-import type { Lang } from '@/lib/types';
+import type { GymSettings, Lang } from '@/lib/types';
 
 type LanguageContextValue = {
   lang: Lang;
   t: Messages;
   setLang: (next: Lang) => Promise<void>;
   gymName: string;
+  settings: GymSettings;
 };
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({
   initialLang,
-  gymName,
+  settings,
   children,
 }: {
   initialLang: Lang;
-  gymName: string;
+  settings: GymSettings;
   children: ReactNode;
 }) {
   const [lang, setLangState] = useState<Lang>(initialLang);
@@ -44,8 +45,13 @@ export function LanguageProvider({
     [lang, router],
   );
 
+  const gymName =
+    lang === 'hi' && settings.gym_name_hi?.trim()
+      ? settings.gym_name_hi.trim()
+      : settings.gym_name;
+
   return (
-    <LanguageContext.Provider value={{ lang, t: getMessages(lang), setLang, gymName }}>
+    <LanguageContext.Provider value={{ lang, t: getMessages(lang), setLang, gymName, settings }}>
       {children}
     </LanguageContext.Provider>
   );

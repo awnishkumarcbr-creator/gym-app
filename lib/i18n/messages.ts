@@ -16,6 +16,7 @@ export type Messages = {
     saving: string;
     cancel: string;
     close: string;
+    confirm: string;
     search: string;
     actions: string;
     all: string;
@@ -29,6 +30,7 @@ export type Messages = {
     saved: string;
     daysLeft: string;
     expiredAgo: string;
+    overdueDays: string;
     endsToday: string;
     trialEndsToday: string;
     trialEnded: string;
@@ -37,6 +39,7 @@ export type Messages = {
     required: string;
     optional: string;
     viewDetails: string;
+    verified: string;
   };
   home: {
     title: string;
@@ -52,7 +55,11 @@ export type Messages = {
     dashboard: string;
     inquiries: string;
     members: string;
+    dues: string;
+    collections: string;
+    whatsapp: string;
     plans: string;
+    settings: string;
     publicForm: string;
     logout: string;
   };
@@ -70,6 +77,10 @@ export type Messages = {
   inquiry: {
     title: string;
     subtitle: string;
+    sectionPersonal: string;
+    sectionContact: string;
+    sectionConsent: string;
+    sectionVerify: string;
     nameLabel: string;
     namePlaceholder: string;
     mobileLabel: string;
@@ -92,9 +103,29 @@ export type Messages = {
     thankYouCode: string;
     duplicateTitle: string;
     duplicateBody: string;
+    duplicateInactiveTitle: string;
+    duplicateInactiveBody: string;
     submitAnother: string;
     rateLimited: string;
     privacyNote: string;
+    sendOtp: string;
+    sendingOtp: string;
+    otpHint: string;
+    otpLabel: string;
+    otpPlaceholder: string;
+    verifyAndSubmit: string;
+    verifyingOtp: string;
+    resendOtp: string;
+    resendIn: string;
+    editDetails: string;
+    otpSent: string;
+    otpRequired: string;
+    otpWrong: string;
+    otpExpired: string;
+    otpAttemptsExceeded: string;
+    otpCooldown: string;
+    otpHourlyLimit: string;
+    otpSendFailed: string;
   };
   fieldErrors: Record<string, string>;
   statuses: Record<PersonStatus, string>;
@@ -108,22 +139,33 @@ export type Messages = {
     activeTrials: string;
     activeMembers: string;
     expiringSoon: string;
+    overdue: string;
     totalDues: string;
+    overdueSectionTitle: string;
+    overdueSectionSubtitle: string;
+    overdueEmpty: string;
     remindersTitle: string;
     remindersDesc: string;
+    remindersModeManual: string;
+    remindersModeApi: string;
     runDryRun: string;
     running: string;
     dryRunResult: string;
     dryRunEmpty: string;
+    openWhatsAppList: string;
     quickActions: string;
     viewInquiries: string;
     viewExpiring: string;
+    viewOverdue: string;
     viewDues: string;
     managePlans: string;
     tableKind: string;
     tableMember: string;
     tableTemplate: string;
     tableStatus: string;
+    colDaysOverdue: string;
+    colLastPlan: string;
+    colDue: string;
   };
   inquiriesPage: {
     title: string;
@@ -145,6 +187,7 @@ export type Messages = {
     colCreated: string;
     inquiryCreated: string;
     duplicateAdmin: string;
+    duplicateInactiveAdmin: string;
     aadhaarShort: string;
   };
   makeMemberDialog: {
@@ -164,16 +207,33 @@ export type Messages = {
     submitting: string;
     success: string;
   };
+  deactivateDialog: {
+    title: string;
+    subtitle: string;
+    reasonLabel: string;
+    reasonPlaceholder: string;
+    confirm: string;
+    submitting: string;
+    success: string;
+    reactivateSuccess: string;
+  };
   membersPage: {
     title: string;
     subtitle: string;
     searchPlaceholder: string;
     filterAll: string;
     filterExpiring: string;
+    filterOverdue: string;
+    filterOverdue30: string;
     filterDues: string;
     filterExpired: string;
+    filterInactive: string;
     exportCsv: string;
     empty: string;
+    inactiveEmpty: string;
+    deactivate: string;
+    reactivate: string;
+    renew: string;
     colCode: string;
     colName: string;
     colMobile: string;
@@ -183,6 +243,10 @@ export type Messages = {
     colPaid: string;
     colDue: string;
     colDaysLeft: string;
+    colDeactivated: string;
+    colReason: string;
+    badgeExpiring: string;
+    badgeHasDues: string;
   };
   memberDetail: {
     backToMembers: string;
@@ -195,7 +259,11 @@ export type Messages = {
     aadhaarLast4: string;
     consent: string;
     status: string;
+    deactivatedAt: string;
+    deactivationReason: string;
     renewButton: string;
+    deactivateButton: string;
+    reactivateButton: string;
     membershipHistory: string;
     noMemberships: string;
     paymentHistory: string;
@@ -216,6 +284,24 @@ export type Messages = {
     colStatus: string;
     msgSent: string;
     msgFailed: string;
+    msgManualOpened: string;
+  };
+  whatsappPage: {
+    title: string;
+    subtitle: string;
+    notice: string;
+    sendOnWhatsApp: string;
+    openedToday: string;
+    emptySection: string;
+    sectionExpiring: string;
+    sectionOverdue: string;
+    sectionDues: string;
+    sectionTrials: string;
+    previewLabel: string;
+    dueLabel: string;
+    modeBadgeManual: string;
+    modeBadgeApi: string;
+    buttonLabel: string;
   };
   plansPage: {
     title: string;
@@ -241,6 +327,7 @@ const en: Messages = {
     saving: 'Saving...',
     cancel: 'Cancel',
     close: 'Close',
+    confirm: 'Confirm',
     search: 'Search',
     actions: 'Actions',
     all: 'All',
@@ -254,6 +341,7 @@ const en: Messages = {
     saved: 'Saved.',
     daysLeft: '{n} days left',
     expiredAgo: 'Expired {n}d ago',
+    overdueDays: 'Overdue {n} days',
     endsToday: 'Ends today',
     trialEndsToday: 'Trial ends today',
     trialEnded: 'Trial ended ({n}d ago)',
@@ -262,6 +350,7 @@ const en: Messages = {
     required: 'Required',
     optional: 'Optional',
     viewDetails: 'Details',
+    verified: 'Verified',
   },
   home: {
     title: 'Welcome to {gym}',
@@ -277,7 +366,11 @@ const en: Messages = {
     dashboard: 'Dashboard',
     inquiries: 'Inquiries & Trials',
     members: 'Members',
+    dues: 'Dues',
+    collections: 'Collections',
+    whatsapp: 'WhatsApp List',
     plans: 'Plans',
+    settings: 'Settings',
     publicForm: 'Public Form',
     logout: 'Logout',
   },
@@ -295,6 +388,10 @@ const en: Messages = {
   inquiry: {
     title: 'Join {gym}',
     subtitle: 'Share your details and our team will contact you shortly.',
+    sectionPersonal: 'Personal Details',
+    sectionContact: 'Contact & Preferences',
+    sectionConsent: 'Privacy & Consent',
+    sectionVerify: 'Verify WhatsApp Number',
     nameLabel: 'Full Name',
     namePlaceholder: 'e.g. Amit Sharma',
     mobileLabel: 'Mobile Number',
@@ -319,9 +416,30 @@ const en: Messages = {
     duplicateTitle: 'Already registered!',
     duplicateBody:
       'This mobile number is already in our records. No need to submit again — please speak to the front desk if you need help.',
+    duplicateInactiveTitle: 'Welcome back!',
+    duplicateInactiveBody:
+      'This mobile number belongs to an inactive profile in our records. Please ask the front desk to reactivate or renew your membership instead of creating a new entry.',
     submitAnother: 'Submit another inquiry',
     rateLimited: 'Too many requests from this device. Please try again in a few minutes.',
     privacyNote: 'We never store your full Aadhaar number. Your data is only used by the gym.',
+    sendOtp: 'Send OTP on WhatsApp',
+    sendingOtp: 'Sending OTP...',
+    otpHint: 'We will send a 6-digit verification code to your WhatsApp number.',
+    otpLabel: 'Enter 6-digit OTP',
+    otpPlaceholder: '000000',
+    verifyAndSubmit: 'Verify & Submit Inquiry',
+    verifyingOtp: 'Verifying...',
+    resendOtp: 'Resend OTP',
+    resendIn: 'Resend in {n}s',
+    editDetails: 'Edit details',
+    otpSent: 'OTP sent to your WhatsApp number.',
+    otpRequired: 'Please verify your mobile number with OTP first.',
+    otpWrong: 'Incorrect code. {n} attempt(s) left.',
+    otpExpired: 'OTP has expired. Please request a new code.',
+    otpAttemptsExceeded: 'Too many wrong attempts. Please request a new OTP.',
+    otpCooldown: 'Please wait {n}s before requesting another OTP.',
+    otpHourlyLimit: 'Maximum 3 OTP requests per hour reached for this number.',
+    otpSendFailed: 'Could not send OTP right now. Please try again shortly.',
   },
   fieldErrors: {
     name_required: 'Please enter the full name.',
@@ -346,6 +464,10 @@ const en: Messages = {
     mode_invalid: 'Select cash, UPI, or card.',
     membership_invalid: 'Select a valid membership.',
     amount_invalid: 'Amount must be greater than zero.',
+    amount_exceeds_due: 'Amount cannot exceed the remaining due.',
+    no_due_remaining: 'No balance due remains on this membership.',
+    extension_days_invalid: 'Enter between 1 and 365 days.',
+    logo_url_invalid: 'Logo URL must start with http:// or https://.',
     paid_on_invalid: 'Enter a valid payment date.',
     paid_on_future: 'Payment date cannot be in the future.',
     months_invalid: 'Enter a whole number of months (1–120).',
@@ -356,6 +478,7 @@ const en: Messages = {
     trial: 'Trial',
     member: 'Member',
     expired: 'Expired',
+    inactive: 'Inactive',
   },
   paymentModes: {
     cash: 'Cash',
@@ -368,7 +491,10 @@ const en: Messages = {
     expiry_5: 'Expiry (5 days)',
     expiry_2: 'Expiry (2 days)',
     expiry_1: 'Expiry (1 day)',
+    overdue: 'Overdue',
     due_reminder: 'Due Reminder',
+    payment_received: 'Payment Receipt',
+    membership_extended: 'Membership Extended',
   },
   dashboard: {
     title: 'Dashboard',
@@ -377,24 +503,35 @@ const en: Messages = {
     newInquiries: 'New Inquiries',
     activeTrials: 'Active Trials',
     activeMembers: 'Active Members',
-    expiringSoon: 'Expiring in 7 Days',
+    expiringSoon: 'Expiring (7d)',
+    overdue: 'Overdue',
     totalDues: 'Total Dues',
+    overdueSectionTitle: 'Overdue Members',
+    overdueSectionSubtitle: 'Active profiles whose latest membership ended before today.',
+    overdueEmpty: 'No overdue members right now. Great job!',
     remindersTitle: 'WhatsApp Reminders',
     remindersDesc:
-      'Daily reminders run automatically at 9:00 AM IST. Use dry run to preview what would be sent today without messaging anyone or writing to message_log.',
-    runDryRun: 'Run reminders now (dry run)',
+      'Use Today’s WhatsApp List for instant click-to-chat messages. Automated daily API reminders run at 9:00 AM IST only when WHATSAPP_MODE="api".',
+    remindersModeManual: 'Mode: Manual click-to-chat',
+    remindersModeApi: 'Mode: WhatsApp Cloud API',
+    runDryRun: 'Run API dry run',
     running: 'Running...',
     dryRunResult: 'Dry run complete: {n} message(s) would be sent today ({date}).',
     dryRunEmpty: 'No reminders are due today ({date}).',
+    openWhatsAppList: 'Open WhatsApp List',
     quickActions: 'Quick Actions',
     viewInquiries: 'Manage Inquiries',
     viewExpiring: 'View Expiring',
+    viewOverdue: 'View Overdue',
     viewDues: 'View Dues',
     managePlans: 'Manage Plans',
     tableKind: 'Kind',
     tableMember: 'Member',
     tableTemplate: 'Template',
     tableStatus: 'Status',
+    colDaysOverdue: 'Overdue',
+    colLastPlan: 'Last Plan',
+    colDue: 'Due',
   },
   inquiriesPage: {
     title: 'Inquiries & Trials',
@@ -416,35 +553,53 @@ const en: Messages = {
     colCreated: 'Added',
     inquiryCreated: 'Inquiry added successfully.',
     duplicateAdmin: 'A person with this mobile number already exists.',
+    duplicateInactiveAdmin: '"{name}" already exists as an inactive profile. Reactivate or renew instead of creating a duplicate.',
     aadhaarShort: 'Aadhaar',
   },
   makeMemberDialog: {
     title: 'Make Member',
     renewTitle: 'Renew Membership',
-    subtitle: 'Select a plan and record the initial payment in one atomic step.',
+    subtitle: 'Select a plan and record the payment received in one atomic transaction.',
     planLabel: 'Plan',
     noPlans: 'Please create a plan first on the Plans page.',
     startDateLabel: 'Start Date',
     endDatePreview: 'End Date',
     totalFeeLabel: 'Total Fee (₹)',
-    firstPaymentLabel: 'First Payment (₹)',
+    firstPaymentLabel: 'Payment Received (₹)',
     modeLabel: 'Payment Mode',
     duePreview: 'Remaining Due',
     submit: 'Confirm & Make Member',
     renewSubmit: 'Confirm Renewal',
     submitting: 'Saving...',
-    success: 'Membership created successfully.',
+    success: 'Membership saved successfully.',
+  },
+  deactivateDialog: {
+    title: 'Deactivate Member',
+    subtitle: 'This keeps all history safe and hides {name} from default lists and reminders. You can reactivate anytime.',
+    reasonLabel: 'Reason (Optional)',
+    reasonPlaceholder: 'e.g. Relocated, paused training, requested hold',
+    confirm: 'Deactivate',
+    submitting: 'Deactivating...',
+    success: '{name} has been deactivated.',
+    reactivateSuccess: '{name} has been reactivated.',
   },
   membersPage: {
     title: 'Members',
-    subtitle: 'Active and past members with fee balances and expiry tracking.',
+    subtitle: 'Track renewals, overdue memberships, fee balances, and inactive profiles.',
     searchPlaceholder: 'Search by name, code, plan, or mobile...',
     filterAll: 'All',
     filterExpiring: 'Expiring soon (7d)',
+    filterOverdue: 'Overdue',
+    filterOverdue30: 'Overdue 30+ days',
     filterDues: 'Has dues',
     filterExpired: 'Expired',
+    filterInactive: 'Inactive',
     exportCsv: 'Export CSV',
     empty: 'No members match this filter.',
+    inactiveEmpty: 'No inactive profiles found.',
+    deactivate: 'Deactivate',
+    reactivate: 'Reactivate',
+    renew: 'Renew',
     colCode: 'Code',
     colName: 'Name',
     colMobile: 'Mobile',
@@ -453,7 +608,11 @@ const en: Messages = {
     colFee: 'Fee',
     colPaid: 'Paid',
     colDue: 'Due',
-    colDaysLeft: 'Days Left',
+    colDaysLeft: 'Status / Days',
+    colDeactivated: 'Deactivated',
+    colReason: 'Reason',
+    badgeExpiring: 'Expiring soon',
+    badgeHasDues: 'Has dues',
   },
   memberDetail: {
     backToMembers: 'Back to Members',
@@ -466,7 +625,11 @@ const en: Messages = {
     aadhaarLast4: 'Aadhaar (Last 4)',
     consent: 'Data Consent',
     status: 'Status',
+    deactivatedAt: 'Deactivated On',
+    deactivationReason: 'Reason',
     renewButton: 'Renew Membership',
+    deactivateButton: 'Deactivate',
+    reactivateButton: 'Reactivate',
     membershipHistory: 'Membership History',
     noMemberships: 'No memberships yet.',
     paymentHistory: 'Payment History',
@@ -483,10 +646,28 @@ const en: Messages = {
     noMessages: 'No messages logged yet.',
     colMembership: 'Membership',
     colKind: 'Kind',
-    colSentAt: 'Sent At (IST)',
+    colSentAt: 'Time (IST)',
     colStatus: 'Status',
-    msgSent: 'Sent',
-    msgFailed: 'Failed',
+    msgSent: 'Sent (API)',
+    msgFailed: 'Failed (API)',
+    msgManualOpened: 'Opened (Manual)',
+  },
+  whatsappPage: {
+    title: "Today's WhatsApp List",
+    subtitle: 'Send reminders with one tap using WhatsApp click-to-chat in each member’s preferred language.',
+    notice: 'Note: "Opened today ✓" only means the WhatsApp chat link was opened from here — not that the message was sent or delivered.',
+    sendOnWhatsApp: 'Send on WhatsApp',
+    openedToday: 'Opened today',
+    emptySection: 'Everyone is all caught up here!',
+    sectionExpiring: 'Expiring in 5 Days or Less',
+    sectionOverdue: 'Overdue Members',
+    sectionDues: 'Members with Dues',
+    sectionTrials: 'Trials Ending',
+    previewLabel: 'Message preview',
+    dueLabel: 'Due',
+    modeBadgeManual: 'Manual Mode',
+    modeBadgeApi: 'API Mode (manual still available)',
+    buttonLabel: 'WhatsApp',
   },
   plansPage: {
     title: 'Plans',
@@ -512,6 +693,7 @@ const hi: Messages = {
     saving: 'सहेजा जा रहा है...',
     cancel: 'रद्द करें',
     close: 'बंद करें',
+    confirm: 'पक्का करें',
     search: 'खोजें',
     actions: 'कार्रवाई',
     all: 'सभी',
@@ -525,6 +707,7 @@ const hi: Messages = {
     saved: 'सहेज दिया गया।',
     daysLeft: '{n} दिन बाकी',
     expiredAgo: '{n} दिन पहले समाप्त',
+    overdueDays: '{n} दिन ओवरड्यू',
     endsToday: 'आज समाप्त',
     trialEndsToday: 'ट्रायल आज समाप्त',
     trialEnded: 'ट्रायल समाप्त ({n} दिन पहले)',
@@ -533,6 +716,7 @@ const hi: Messages = {
     required: 'जरूरी',
     optional: 'वैकल्पिक',
     viewDetails: 'विवरण',
+    verified: 'सत्यापित',
   },
   home: {
     title: '{gym} में आपका स्वागत है',
@@ -548,7 +732,11 @@ const hi: Messages = {
     dashboard: 'डैशबोर्ड',
     inquiries: 'पूछताछ और ट्रायल',
     members: 'सदस्य',
+    dues: 'बकाया',
+    collections: 'कलेक्शन',
+    whatsapp: 'व्हाट्सएप लिस्ट',
     plans: 'प्लान',
+    settings: 'सेटिंग्स',
     publicForm: 'पब्लिक फॉर्म',
     logout: 'लॉगआउट',
   },
@@ -566,6 +754,10 @@ const hi: Messages = {
   inquiry: {
     title: '{gym} से जुड़ें',
     subtitle: 'अपनी जानकारी दें, हमारी टीम जल्द आपसे संपर्क करेगी।',
+    sectionPersonal: 'व्यक्तिगत जानकारी',
+    sectionContact: 'संपर्क और भाषा',
+    sectionConsent: 'गोपनीयता और सहमति',
+    sectionVerify: 'व्हाट्सएप नंबर सत्यापित करें',
     nameLabel: 'पूरा नाम',
     namePlaceholder: 'जैसे: अमित शर्मा',
     mobileLabel: 'मोबाइल नंबर',
@@ -590,9 +782,30 @@ const hi: Messages = {
     duplicateTitle: 'आप पहले से पंजीकृत हैं!',
     duplicateBody:
       'यह मोबाइल नंबर हमारे रिकॉर्ड में पहले से मौजूद है। दोबारा फॉर्म भरने की जरूरत नहीं है। मदद के लिए कृपया रिसेप्शन पर बात करें।',
+    duplicateInactiveTitle: 'वापसी पर स्वागत है!',
+    duplicateInactiveBody:
+      'यह मोबाइल नंबर हमारे रिकॉर्ड में एक निष्क्रिय (Inactive) प्रोफ़ाइल से जुड़ा है। नया फॉर्म भरने के बजाय कृपया रिसेप्शन पर इसे फिर से सक्रिय या रिन्यू कराएँ।',
     submitAnother: 'दूसरी पूछताछ भरें',
     rateLimited: 'बहुत अधिक अनुरोध भेजे गए हैं। कृपया कुछ मिनट बाद प्रयास करें।',
     privacyNote: 'हम आपका पूरा आधार नंबर कभी सहेजते नहीं हैं। आपकी जानकारी केवल जिम द्वारा उपयोग की जाती है।',
+    sendOtp: 'व्हाट्सएप पर OTP भेजें',
+    sendingOtp: 'OTP भेजा जा रहा है...',
+    otpHint: 'हम आपके व्हाट्सएप नंबर पर 6 अंकों का कोड भेजेंगे।',
+    otpLabel: '6 अंकों का OTP दर्ज करें',
+    otpPlaceholder: '000000',
+    verifyAndSubmit: 'सत्यापित करें और सबमिट करें',
+    verifyingOtp: 'जाँचा जा रहा है...',
+    resendOtp: 'OTP दोबारा भेजें',
+    resendIn: '{n} सेकंड में दोबारा भेजें',
+    editDetails: 'जानकारी बदलें',
+    otpSent: 'OTP आपके व्हाट्सएप नंबर पर भेज दिया गया है।',
+    otpRequired: 'कृपया पहले OTP से मोबाइल नंबर सत्यापित करें।',
+    otpWrong: 'गलत कोड। {n} प्रयास बाकी हैं।',
+    otpExpired: 'OTP समाप्त हो गया है। कृपया नया कोड मँगवाएँ।',
+    otpAttemptsExceeded: 'बहुत बार गलत कोड डाला गया। कृपया नया OTP मँगवाएँ।',
+    otpCooldown: 'कृपया दूसरा OTP मँगवाने से पहले {n} सेकंड प्रतीक्षा करें।',
+    otpHourlyLimit: 'इस नंबर के लिए 1 घंटे में अधिकतम 3 OTP की सीमा पूरी हो गई है।',
+    otpSendFailed: 'अभी OTP नहीं भेजा जा सका। कृपया थोड़ी देर बाद प्रयास करें।',
   },
   fieldErrors: {
     name_required: 'कृपया पूरा नाम लिखें।',
@@ -617,6 +830,10 @@ const hi: Messages = {
     mode_invalid: 'नकद, UPI या कार्ड चुनें।',
     membership_invalid: 'सही मेंबरशिप चुनें।',
     amount_invalid: 'राशि शून्य से अधिक होनी चाहिए।',
+    amount_exceeds_due: 'राशि शेष बकाया से अधिक नहीं हो सकती।',
+    no_due_remaining: 'इस मेंबरशिप पर कोई बकाया नहीं बचा है।',
+    extension_days_invalid: '1 से 365 के बीच दिन डालें।',
+    logo_url_invalid: 'लोगो URL http:// या https:// से शुरू होना चाहिए।',
     paid_on_invalid: 'सही भुगतान तिथि डालें।',
     paid_on_future: 'भुगतान तिथि भविष्य की नहीं हो सकती।',
     months_invalid: 'महीनों की संख्या 1 से 120 के बीच होनी चाहिए।',
@@ -627,6 +844,7 @@ const hi: Messages = {
     trial: 'ट्रायल',
     member: 'सदस्य',
     expired: 'समाप्त',
+    inactive: 'निष्क्रिय',
   },
   paymentModes: {
     cash: 'नकद',
@@ -639,7 +857,10 @@ const hi: Messages = {
     expiry_5: 'समाप्ति (5 दिन)',
     expiry_2: 'समाप्ति (2 दिन)',
     expiry_1: 'समाप्ति (1 दिन)',
+    overdue: 'ओवरड्यू',
     due_reminder: 'बकाया रिमाइंडर',
+    payment_received: 'भुगतान रसीद',
+    membership_extended: 'सदस्यता विस्तार',
   },
   dashboard: {
     title: 'डैशबोर्ड',
@@ -648,24 +869,35 @@ const hi: Messages = {
     newInquiries: 'नई पूछताछ',
     activeTrials: 'सक्रिय ट्रायल',
     activeMembers: 'सक्रिय सदस्य',
-    expiringSoon: 'अगले 7 दिन में समाप्त',
+    expiringSoon: 'जल्द समाप्त (7 दिन)',
+    overdue: 'ओवरड्यू',
     totalDues: 'कुल बकाया',
+    overdueSectionTitle: 'ओवरड्यू सदस्य',
+    overdueSectionSubtitle: 'जिन सदस्यों की पिछली मेंबरशिप आज से पहले समाप्त हो चुकी है।',
+    overdueEmpty: 'अभी कोई ओवरड्यू सदस्य नहीं है!',
     remindersTitle: 'व्हाट्सएप रिमाइंडर',
     remindersDesc:
-      'दैनिक रिमाइंडर रोज सुबह 9:00 बजे IST पर चलते हैं। किसी को मैसेज भेजे बिना या message_log में लिखे बिना जाँचने के लिए ड्राई रन चलाएँ।',
-    runDryRun: 'रिमाइंडर अभी चलाएँ (ड्राई रन)',
+      'क्लिक-टू-चैट संदेशों के लिए आज की व्हाट्सएप लिस्ट खोलें। ऑटोमेटेड दैनिक API रिमाइंडर केवल WHATSAPP_MODE="api" होने पर चलते हैं।',
+    remindersModeManual: 'मोड: मैनुअल क्लिक-टू-चैट',
+    remindersModeApi: 'मोड: व्हाट्सएप क्लाउड API',
+    runDryRun: 'API ड्राई रन चलाएँ',
     running: 'चल रहा है...',
     dryRunResult: 'ड्राई रन पूरा हुआ: आज ({date}) {n} संदेश भेजे जाते।',
     dryRunEmpty: 'आज ({date}) कोई रिमाइंडर बाकी नहीं है।',
+    openWhatsAppList: 'व्हाट्सएप लिस्ट खोलें',
     quickActions: 'त्वरित लिंक',
     viewInquiries: 'पूछताछ देखें',
     viewExpiring: 'समाप्त होने वाले',
+    viewOverdue: 'ओवरड्यू देखें',
     viewDues: 'बकाया देखें',
     managePlans: 'प्लान बदलें',
     tableKind: 'प्रकार',
     tableMember: 'सदस्य',
     tableTemplate: 'टेम्पलेट',
     tableStatus: 'स्थिति',
+    colDaysOverdue: 'ओवरड्यू',
+    colLastPlan: 'पिछला प्लान',
+    colDue: 'बकाया',
   },
   inquiriesPage: {
     title: 'पूछताछ और ट्रायल',
@@ -687,35 +919,53 @@ const hi: Messages = {
     colCreated: 'जुड़ा',
     inquiryCreated: 'पूछताछ जोड़ दी गई।',
     duplicateAdmin: 'इस मोबाइल नंबर से व्यक्ति पहले से मौजूद है।',
+    duplicateInactiveAdmin: '"{name}" पहले से निष्क्रिय (Inactive) रूप में मौजूद है। नया बनाने के बजाय फिर से सक्रिय या रिन्यू करें।',
     aadhaarShort: 'आधार',
   },
   makeMemberDialog: {
     title: 'सदस्य बनाएँ',
     renewTitle: 'मेंबरशिप रिन्यू करें',
-    subtitle: 'प्लान चुनें और पहला भुगतान एक ही चरण में दर्ज करें।',
+    subtitle: 'प्लान चुनें और भुगतान एक ही सुरक्षित लेन-देन में दर्ज करें।',
     planLabel: 'प्लान',
     noPlans: 'कृपया पहले प्लान पेज पर एक प्लान बनाएँ।',
     startDateLabel: 'शुरू होने की तारीख',
     endDatePreview: 'समाप्ति तारीख',
     totalFeeLabel: 'कुल फीस (₹)',
-    firstPaymentLabel: 'पहला भुगतान (₹)',
+    firstPaymentLabel: 'प्राप्त भुगतान (₹)',
     modeLabel: 'भुगतान का तरीका',
     duePreview: 'शेष बकाया',
     submit: 'पक्का करें और सदस्य बनाएँ',
     renewSubmit: 'रिन्यू पक्का करें',
     submitting: 'सहेजा जा रहा है...',
-    success: 'मेंबरशिप बन गई।',
+    success: 'मेंबरशिप सहेजी गई।',
+  },
+  deactivateDialog: {
+    title: 'सदस्य निष्क्रिय करें',
+    subtitle: '{name} का सारा इतिहास सुरक्षित रहेगा और उन्हें सामान्य लिस्ट व रिमाइंडर से छुपा दिया जाएगा। आप कभी भी फिर से सक्रिय कर सकते हैं।',
+    reasonLabel: 'कारण (वैकल्पिक)',
+    reasonPlaceholder: 'जैसे: शहर बदल लिया, अभी ब्रेक पर हैं',
+    confirm: 'निष्क्रिय करें',
+    submitting: 'किया जा रहा है...',
+    success: '{name} को निष्क्रिय कर दिया गया।',
+    reactivateSuccess: '{name} को फिर से सक्रिय कर दिया गया।',
   },
   membersPage: {
     title: 'सदस्य',
-    subtitle: 'सक्रिय और पुराने सदस्य, भुगतान, बकाया और समाप्ति स्थिति।',
+    subtitle: 'रिन्यूअल, ओवरड्यू, बकाया फीस और निष्क्रिय प्रोफ़ाइल देखें।',
     searchPlaceholder: 'नाम, कोड, प्लान या मोबाइल से खोजें...',
     filterAll: 'सभी',
     filterExpiring: 'जल्द समाप्त (7 दिन)',
+    filterOverdue: 'ओवरड्यू',
+    filterOverdue30: '30+ दिन ओवरड्यू',
     filterDues: 'बकाया है',
     filterExpired: 'समाप्त',
+    filterInactive: 'निष्क्रिय',
     exportCsv: 'CSV डाउनलोड',
     empty: 'इस फ़िल्टर के अनुसार कोई सदस्य नहीं मिला।',
+    inactiveEmpty: 'कोई निष्क्रिय प्रोफ़ाइल नहीं मिली।',
+    deactivate: 'निष्क्रिय करें',
+    reactivate: 'पुनः सक्रिय करें',
+    renew: 'रिन्यू',
     colCode: 'कोड',
     colName: 'नाम',
     colMobile: 'मोबाइल',
@@ -724,7 +974,11 @@ const hi: Messages = {
     colFee: 'फीस',
     colPaid: 'जमा',
     colDue: 'बकाया',
-    colDaysLeft: 'बाकी दिन',
+    colDaysLeft: 'स्थिति / दिन',
+    colDeactivated: 'निष्क्रिय तिथि',
+    colReason: 'कारण',
+    badgeExpiring: 'जल्द समाप्त',
+    badgeHasDues: 'बकाया है',
   },
   memberDetail: {
     backToMembers: 'सदस्यों पर वापस जाएँ',
@@ -737,7 +991,11 @@ const hi: Messages = {
     aadhaarLast4: 'आधार (अंतिम 4)',
     consent: 'डेटा सहमति',
     status: 'स्थिति',
+    deactivatedAt: 'निष्क्रिय तिथि',
+    deactivationReason: 'कारण',
     renewButton: 'मेंबरशिप रिन्यू करें',
+    deactivateButton: 'निष्क्रिय करें',
+    reactivateButton: 'पुनः सक्रिय करें',
     membershipHistory: 'मेंबरशिप इतिहास',
     noMemberships: 'अभी कोई मेंबरशिप नहीं है।',
     paymentHistory: 'भुगतान इतिहास',
@@ -756,8 +1014,26 @@ const hi: Messages = {
     colKind: 'प्रकार',
     colSentAt: 'समय (IST)',
     colStatus: 'स्थिति',
-    msgSent: 'भेजा गया',
-    msgFailed: 'विफल',
+    msgSent: 'भेजा गया (API)',
+    msgFailed: 'विफल (API)',
+    msgManualOpened: 'खोला गया (मैनुअल)',
+  },
+  whatsappPage: {
+    title: 'आज की व्हाट्सएप लिस्ट',
+    subtitle: 'हर सदस्य की पसंदीदा भाषा में एक क्लिक में व्हाट्सएप रिमाइंडर भेजें।',
+    notice: 'ध्यान दें: "आज खोला गया ✓" का मतलब केवल यह है कि व्हाट्सएप चैट यहाँ से खोली गई — यह संदेश भेजे जाने या डिलीवर होने की पुष्टि नहीं है।',
+    sendOnWhatsApp: 'व्हाट्सएप पर भेजें',
+    openedToday: 'आज खोला गया',
+    emptySection: 'यहाँ अभी सब पूरा है!',
+    sectionExpiring: '5 दिन या कम में समाप्त',
+    sectionOverdue: 'ओवरड्यू सदस्य',
+    sectionDues: 'बकाया वाले सदस्य',
+    sectionTrials: 'समाप्त हो रहे ट्रायल',
+    previewLabel: 'संदेश प्रीव्यू',
+    dueLabel: 'बकाया',
+    modeBadgeManual: 'मैनुअल मोड',
+    modeBadgeApi: 'API मोड (मैनुअल भी उपलब्ध)',
+    buttonLabel: 'व्हाट्सएप',
   },
   plansPage: {
     title: 'प्लान',

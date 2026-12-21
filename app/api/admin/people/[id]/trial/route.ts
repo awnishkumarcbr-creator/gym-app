@@ -41,6 +41,9 @@ export async function POST(
   if (existing.status === 'member') {
     return NextResponse.json({ error: 'already_member' }, { status: 409 });
   }
+  if (existing.status === 'inactive') {
+    return NextResponse.json({ error: 'person_inactive' }, { status: 409 });
+  }
 
   const { data, error } = await db
     .from('people')

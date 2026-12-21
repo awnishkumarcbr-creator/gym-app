@@ -21,6 +21,11 @@ function row(overrides: Partial<MemberSummary>): MemberSummary {
     paid: 1000,
     due: 0,
     days_left: 5,
+    is_overdue: false,
+    overdue_days: 0,
+    deactivated_at: null,
+    deactivation_reason: null,
+    mobile_verified: false,
     created_at: '2026-11-25T00:00:00Z',
     ...overrides,
   };
@@ -40,6 +45,9 @@ function person(overrides: Partial<Person>): Person {
     trial_end: '2026-12-17',
     language: 'en',
     consent: true,
+    mobile_verified: false,
+    deactivated_at: null,
+    deactivation_reason: null,
     created_at: '2026-12-15T00:00:00Z',
     ...overrides,
   };

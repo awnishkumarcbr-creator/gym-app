@@ -1,10 +1,10 @@
 /**
  * Pure helpers for working with member summaries. Keeping these free of I/O makes the
- * dashboard, filters, CSV export and tests all share exactly the same rules.
+ * dashboard, filters, dues, CSV export, WhatsApp list and tests share exact rules.
  *
  * "Current membership" for a person = the membership with the furthest end_date
- * (ties broken by the newest membership id). This is what the Members list shows
- * after a renewal, while the detail page still shows every membership.
+ * (ties broken by the newest membership id).
+ * Inactive people (`person_status === 'inactive'`) are excluded from every default view.
  */
 
 import { diffDays, roundMoney } from './date';
@@ -15,7 +15,12 @@ export type DashboardStats = {
   activeTrials: number;
   activeMembers: number;
   expiringSoon: number;
+  overdueCount: number;
+  inactiveCount: number;
   totalDues: number;
+  activeDues: number;
+  overdueDues: number;
+  inactiveUnpaid: number;
 };
 
 /** One row per person: their current (latest ending) membership. Sorted by name. */
@@ -38,22 +43,52 @@ export function pickCurrentMemberships(rows: MemberSummary[]): MemberSummary[] {
   );
 }
 
-/** Recompute days_left against a given IST date (ignores any stale view value). */
+/** Exclude soft-deleted (inactive) members from active lists and counts. */
+export function excludeInactiveMembers(rows: MemberSummary[]): MemberSummary[] {
+  return rows.filter((row) => row.person_status !== 'inactive');
+}
+
+/** Recompute days_left, is_overdue and overdue_days against a given IST date. */
 export function withDaysLeft(rows: MemberSummary[], today: string): MemberSummary[] {
-  return rows.map((row) => ({ ...row, days_left: diffDays(today, row.end_date) }));
+  return rows.map((row) => {
+    const daysLeft = diffDays(today, row.end_date);
+    const isOverdue = daysLeft < 0 && row.person_status !== 'inactive';
+    const overdueDays = isOverdue ? Math.abs(daysLeft) : 0;
+    return {
+      ...row,
+      days_left: daysLeft,
+      is_overdue: isOverdue,
+      overdue_days: overdueDays,
+    };
+  });
 }
 
 export function filterMembers(rows: MemberSummary[], filter: MemberFilter): MemberSummary[] {
+  if (filter === 'inactive') {
+    return rows.filter((row) => row.person_status === 'inactive');
+  }
+
+  const activeRows = excludeInactiveMembers(rows);
   switch (filter) {
     case 'expiring':
-      return rows.filter((row) => row.days_left >= 0 && row.days_left <= 7);
-    case 'dues':
-      return rows.filter((row) => row.due > 0.004);
+      return activeRows.filter((row) => row.days_left >= 0 && row.days_left <= 7);
+    case 'overdue':
     case 'expired':
-      return rows.filter((row) => row.days_left < 0);
+      return activeRows.filter((row) => row.days_left < 0);
+    case 'overdue30':
+      return activeRows.filter((row) => row.days_left <= -30);
+    case 'dues':
+      return activeRows.filter((row) => row.due > 0.004);
     default:
-      return rows;
+      return activeRows;
   }
+}
+
+/** Current overdue memberships (non-inactive), sorted most overdue first. */
+export function pickOverdueMembers(rows: MemberSummary[]): MemberSummary[] {
+  return excludeInactiveMembers(pickCurrentMemberships(rows))
+    .filter((row) => row.is_overdue || row.days_left < 0)
+    .sort((a, b) => b.overdue_days - a.overdue_days || a.person_name.localeCompare(b.person_name));
 }
 
 function digitsOnly(value: string): string {
@@ -73,7 +108,7 @@ export function searchMembers(rows: MemberSummary[], query: string): MemberSumma
   });
 }
 
-/** Search inquiries/trials by name, member code or mobile. */
+/** Search inquiries/trials/inactive people by name, member code or mobile. */
 export function filterPeople<T extends Pick<Person, 'name' | 'member_code' | 'mobile'>>(
   people: T[],
   query: string,
@@ -90,17 +125,38 @@ export function filterPeople<T extends Pick<Person, 'name' | 'member_code' | 'mo
 }
 
 /**
- * Dashboard numbers.
- *  - active members: current membership has not ended (days_left >= 0)
- *  - expiring soon: current membership ends today or within the next 7 days
- *  - total dues: every unpaid rupee across ALL memberships (including old ones)
+ * Dashboard numbers:
+ *  - active members: current non-inactive membership with days_left >= 0
+ *  - expiring soon: current non-inactive membership with 0 <= days_left <= 7
+ *  - overdue: current non-inactive membership with days_left < 0
+ *  - inactive count: all people with status === 'inactive'
+ *  - total dues: sum of positive dues across ALL non-inactive memberships (active + expired/overdue)
+ *  - inactiveUnpaid: separate sum for inactive members (NOT part of totalDues)
  */
 export function computeDashboard(
   allSummaries: MemberSummary[],
   people: Pick<Person, 'status' | 'trial_end'>[],
   today: string,
 ): DashboardStats {
-  const current = withDaysLeft(pickCurrentMemberships(allSummaries), today);
+  const normalised = withDaysLeft(allSummaries, today);
+  const activeSummaries = excludeInactiveMembers(normalised);
+  const inactiveSummaries = normalised.filter((row) => row.person_status === 'inactive');
+  const current = pickCurrentMemberships(activeSummaries);
+
+  const activeDues = roundMoney(
+    activeSummaries
+      .filter((row) => row.days_left >= 0)
+      .reduce((sum, row) => sum + Math.max(0, row.due), 0),
+  );
+  const overdueDues = roundMoney(
+    activeSummaries
+      .filter((row) => row.days_left < 0)
+      .reduce((sum, row) => sum + Math.max(0, row.due), 0),
+  );
+  const inactiveUnpaid = roundMoney(
+    inactiveSummaries.reduce((sum, row) => sum + Math.max(0, row.due), 0),
+  );
+
   return {
     newInquiries: people.filter((p) => p.status === 'inquiry').length,
     activeTrials: people.filter(
@@ -108,9 +164,12 @@ export function computeDashboard(
     ).length,
     activeMembers: current.filter((row) => row.days_left >= 0).length,
     expiringSoon: current.filter((row) => row.days_left >= 0 && row.days_left <= 7).length,
-    totalDues: roundMoney(
-      allSummaries.reduce((sum, row) => sum + Math.max(0, row.due), 0),
-    ),
+    overdueCount: current.filter((row) => row.days_left < 0).length,
+    inactiveCount: people.filter((p) => p.status === 'inactive').length,
+    totalDues: roundMoney(activeDues + overdueDues),
+    activeDues,
+    overdueDues,
+    inactiveUnpaid,
   };
 }
 

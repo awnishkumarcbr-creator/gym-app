@@ -235,6 +235,7 @@ export type PaymentInput = {
   amount: number;
   paid_on: string;
   mode: PaymentMode;
+  note: string | null;
 };
 
 export function validatePaymentInput(
@@ -260,6 +261,9 @@ export function validatePaymentInput(
     errors.paid_on = 'paid_on_invalid';
   }
 
+  const noteRaw = cleanText(raw.note);
+  const note = noteRaw ? noteRaw.slice(0, 300) : null;
+
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {
     ok: true,
@@ -268,6 +272,157 @@ export function validatePaymentInput(
       amount: amount as number,
       paid_on: paidOn,
       mode: mode as PaymentMode,
+      note,
+    },
+  };
+}
+
+export type ExtensionInput = {
+  days: number;
+  reason: string | null;
+};
+
+export function validateExtensionInput(
+  raw: Record<string, unknown>,
+): ValidationResult<ExtensionInput> {
+  const errors: FieldErrors = {};
+  const days = parsePositiveInt(raw.days, 365);
+  if (days === null || days < 1 || days > 365) errors.days = 'extension_days_invalid';
+
+  const reasonRaw = cleanText(raw.reason);
+  const reason = reasonRaw ? reasonRaw.slice(0, 300) : null;
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return { ok: true, data: { days: days as number, reason } };
+}
+
+export type GymSettingsInput = {
+  gym_name: string;
+  gym_name_hi: string | null;
+  logo_url: string | null;
+  owner_phone: string | null;
+  address: string | null;
+  receipt_footer: string | null;
+};
+
+export function validateGymSettings(
+  raw: Record<string, unknown>,
+): ValidationResult<GymSettingsInput> {
+  const errors: FieldErrors = {};
+  const gymName = cleanText(raw.gym_name);
+  if (!gymName) errors.gym_name = 'name_required';
+  else if (gymName.length > 80) errors.gym_name = 'name_length';
+
+  const gymNameHi = cleanText(raw.gym_name_hi) || null;
+  const logoUrlRaw = typeof raw.logo_url === 'string' ? raw.logo_url.trim() : '';
+  let logoUrl: string | null = null;
+  if (logoUrlRaw) {
+    if (/^https?:\/\//i.test(logoUrlRaw)) logoUrl = logoUrlRaw.slice(0, 500);
+    else errors.logo_url = 'logo_url_invalid';
+  }
+
+  const ownerPhoneRaw = cleanText(raw.owner_phone);
+  const ownerPhone = ownerPhoneRaw ? ownerPhoneRaw.slice(0, 20) : null;
+  const address = cleanText(raw.address) ? cleanText(raw.address).slice(0, 300) : null;
+  const receiptFooter = cleanText(raw.receipt_footer)
+    ? cleanText(raw.receipt_footer).slice(0, 300)
+    : null;
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    data: {
+      gym_name: gymName,
+      gym_name_hi: gymNameHi ? gymNameHi.slice(0, 80) : null,
+      logo_url: logoUrl,
+      owner_phone: ownerPhone,
+      address,
+      receipt_footer: receiptFooter,
+    },
+  };
+}
+
+export type PersonEditInput = {
+  name: string;
+  mobile: string;
+  dob: string | null;
+  address: string | null;
+  language: Lang;
+  aadhaar_last4: string | null;
+  internal_note: string | null;
+  expected_updated_at: string | null;
+};
+
+/** Server-side validation for admin editing a person's profile details. */
+export function validatePersonEdit(
+  raw: Record<string, unknown>,
+  options: { today?: string } = {},
+): ValidationResult<PersonEditInput> {
+  const errors: FieldErrors = {};
+  const today = options.today ?? todayIST();
+
+  const name = cleanText(raw.name);
+  if (!name) errors.name = 'name_required';
+  else if (name.length < 2 || name.length > 100) errors.name = 'name_length';
+
+  const mobile = normalizeMobile(raw.mobile);
+  if (!mobile) errors.mobile = 'mobile_invalid';
+
+  const dobRaw = typeof raw.dob === 'string' ? raw.dob.trim() : '';
+  let dob: string | null = null;
+  if (dobRaw) {
+    if (!isValidDateString(dobRaw)) errors.dob = 'dob_invalid';
+    else if (dobRaw > today) errors.dob = 'dob_future';
+    else if (dobRaw < '1900-01-01') errors.dob = 'dob_too_old';
+    else dob = dobRaw;
+  }
+
+  const addressRaw = cleanText(raw.address);
+  let address: string | null = null;
+  if (addressRaw) {
+    if (addressRaw.length < 5 || addressRaw.length > 300) errors.address = 'address_length';
+    else address = addressRaw;
+  }
+
+  const language = raw.language;
+  if (language !== 'hi' && language !== 'en') errors.language = 'language_invalid';
+
+  const aadhaarRaw =
+    raw.aadhaar_last4 === undefined || raw.aadhaar_last4 === null
+      ? ''
+      : String(raw.aadhaar_last4).trim();
+  let aadhaarLast4: string | null = null;
+  if (aadhaarRaw) {
+    if (!/^\d{4}$/.test(aadhaarRaw)) {
+      errors.aadhaar_last4 = 'aadhaar_invalid';
+    } else {
+      aadhaarLast4 = aadhaarRaw;
+    }
+  }
+
+  const noteRaw = cleanText(raw.internal_note);
+  let internalNote: string | null = null;
+  if (noteRaw) {
+    if (noteRaw.length > 500) errors.internal_note = 'note_too_long';
+    else internalNote = noteRaw;
+  }
+
+  const expectedUpdatedAt =
+    typeof raw.updated_at === 'string' && raw.updated_at.trim() ? raw.updated_at.trim() : null;
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+
+  return {
+    ok: true,
+    data: {
+      name,
+      mobile: mobile as string,
+      dob,
+      address,
+      language: language as Lang,
+      aadhaar_last4: aadhaarLast4,
+      internal_note: internalNote,
+      expected_updated_at: expectedUpdatedAt,
     },
   };
 }

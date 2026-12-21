@@ -1,23 +1,23 @@
 'use client';
 
 import Link from 'next/link';
+import { ArrowRight, ClipboardList, ShieldCheck } from 'lucide-react';
 import { formatTemplate } from '@/lib/i18n/messages';
+import { GymLogo } from './GymLogo';
 import { useLanguage } from './LanguageProvider';
 import { LanguageToggle } from './LanguageToggle';
 
 export function HomeView() {
-  const { t, gymName } = useLanguage();
+  const { t, gymName, settings } = useLanguage();
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50/70 via-slate-50 to-slate-50">
+    <div className="min-h-screen">
       <header className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
-        <div className="flex items-center gap-2 font-bold text-slate-900">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-base text-white">
-            {gymName.slice(0, 1).toUpperCase()}
-          </span>
+        <div className="flex items-center gap-2.5 font-bold text-slate-900">
+          <GymLogo gymName={gymName} logoUrl={settings.logo_url} size="md" />
           <div>
-            <div className="leading-tight">{gymName}</div>
-            <div className="text-xs font-normal text-slate-500">{t.appTagline}</div>
+            <div className="text-base leading-tight">{gymName}</div>
+            <div className="text-xs font-medium text-slate-500">{t.appTagline}</div>
           </div>
         </div>
         <LanguageToggle />
@@ -25,10 +25,10 @@ export function HomeView() {
 
       <main className="mx-auto max-w-4xl px-4 pb-16 pt-10 sm:pt-16">
         <div className="text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
             {formatTemplate(t.home.title, { gym: gymName })}
           </h1>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-slate-600 sm:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
             {t.home.subtitle}
           </p>
         </div>
@@ -36,33 +36,39 @@ export function HomeView() {
         <div className="mt-10 grid gap-5 sm:grid-cols-2">
           <Link
             href="/inquiry"
-            className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-emerald-300 hover:shadow-md"
+            className="gym-card group p-6 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg"
           >
-            <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-xl text-emerald-700">
-              📝
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
+              <ClipboardList className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 text-lg font-semibold text-slate-900 group-hover:text-emerald-700">
+            <h2 className="mt-4 text-lg font-bold text-slate-900 group-hover:text-emerald-700">
               {t.home.inquiryCardTitle}
             </h2>
-            <p className="mt-1.5 text-sm text-slate-600">{t.home.inquiryCardDesc}</p>
-            <span className="mt-5 inline-flex items-center text-sm font-semibold text-emerald-700">
-              {t.home.inquiryCta} →
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+              {t.home.inquiryCardDesc}
+            </p>
+            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
+              {t.home.inquiryCta}
+              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
             </span>
           </Link>
 
           <Link
             href="/admin"
-            className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-slate-400 hover:shadow-md"
+            className="gym-card group p-6 transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg"
           >
-            <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-xl text-slate-700">
-              🔐
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
+              <ShieldCheck className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 text-lg font-semibold text-slate-900 group-hover:text-slate-700">
+            <h2 className="mt-4 text-lg font-bold text-slate-900 group-hover:text-blue-700">
               {t.home.adminCardTitle}
             </h2>
-            <p className="mt-1.5 text-sm text-slate-600">{t.home.adminCardDesc}</p>
-            <span className="mt-5 inline-flex items-center text-sm font-semibold text-slate-800">
-              {t.home.adminCta} →
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+              {t.home.adminCardDesc}
+            </p>
+            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700">
+              {t.home.adminCta}
+              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
             </span>
           </Link>
         </div>

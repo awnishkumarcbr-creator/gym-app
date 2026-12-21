@@ -213,7 +213,7 @@ describe('validatePaymentInput', () => {
   it('accepts a valid payment', () => {
     expect(validatePaymentInput(valid, { today: TODAY })).toEqual({
       ok: true,
-      data: { membership_id: 5, amount: 500, mode: 'cash', paid_on: '2026-12-20' },
+      data: { membership_id: 5, amount: 500, mode: 'cash', paid_on: '2026-12-20', note: null },
     });
   });
   it('rejects zero amount, bad mode and future date', () => {

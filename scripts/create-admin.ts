@@ -53,7 +53,10 @@ async function main() {
 
   const { data, error } = await db
     .from('admins')
-    .upsert({ email, password_hash: passwordHash }, { onConflict: 'email' })
+    .upsert(
+      { email, password_hash: passwordHash, role: 'super_admin', is_active: true },
+      { onConflict: 'email' },
+    )
     .select('id, email, created_at')
     .single();
 

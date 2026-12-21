@@ -10,5 +10,13 @@ export default async function ProtectedAdminLayout({
   children: ReactNode;
 }) {
   const session = await requireAdminPage();
-  return <AdminShell adminEmail={session.email}>{children}</AdminShell>;
+  return (
+    <AdminShell
+      adminEmail={session.email}
+      adminRole={session.role}
+      mustChangePassword={session.must_change_password}
+    >
+      {children}
+    </AdminShell>
+  );
 }

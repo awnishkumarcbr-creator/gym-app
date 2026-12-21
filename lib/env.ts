@@ -1,5 +1,7 @@
 import 'server-only';
 
+import type { WhatsAppMode } from './types';
+
 /**
  * Centralized server-only environment helpers.
  * None of these values are ever prefixed with NEXT_PUBLIC_ or sent to the browser.
@@ -53,4 +55,14 @@ export function getWhatsAppEnv(): {
 
 export function getGymName(): string {
   return process.env.GYM_NAME?.trim() || 'GymSathi';
+}
+
+/** "manual" (default) or "api". Manual click-to-chat buttons remain available in both modes. */
+export function getWhatsAppMode(): WhatsAppMode {
+  return process.env.WHATSAPP_MODE?.trim().toLowerCase() === 'api' ? 'api' : 'manual';
+}
+
+/** Defaults to false so public inquiry works directly until Meta auth template is approved. */
+export function isOtpEnabled(): boolean {
+  return process.env.OTP_ENABLED?.trim().toLowerCase() === 'true';
 }

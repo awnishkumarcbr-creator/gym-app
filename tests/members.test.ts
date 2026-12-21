@@ -27,6 +27,11 @@ function summary(overrides: Partial<MemberSummary>): MemberSummary {
     paid: 1000,
     due: 0,
     days_left: 5,
+    is_overdue: false,
+    overdue_days: 0,
+    deactivated_at: null,
+    deactivation_reason: null,
+    mobile_verified: false,
     created_at: '2026-12-01T00:00:00Z',
     ...overrides,
   };
@@ -177,9 +182,14 @@ describe('withDaysLeft and dashboard', () => {
     expect(stats).toEqual({
       newInquiries: 2,
       activeTrials: 2,
-      activeMembers: 4, // everyone except Chitra (expired) and Ekta? Ekta is active too -> 4 active: Amit, Bhavna, Deepak, Ekta
+      activeMembers: 4, // everyone except Chitra (expired)
       expiringSoon: 2,
+      overdueCount: 1, // Chitra
+      inactiveCount: 0,
       totalDues: 600, // negative due is not counted; old memberships would still count
+      activeDues: 600,
+      overdueDues: 0,
+      inactiveUnpaid: 0,
     });
   });
 

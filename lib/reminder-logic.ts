@@ -49,7 +49,10 @@ export function selectReminderCandidates(input: ReminderSelectionInput): Reminde
   const hasLogged = (personId: string, membershipId: number | null, kind: MessageKind) =>
     logged.has(logKey(personId, membershipId, kind));
 
-  const current = pickCurrentMemberships(summaries);
+  const activeSummaries = summaries.filter((row) => row.person_status !== 'inactive');
+  const activePeople = people.filter((p) => p.status !== 'inactive');
+
+  const current = pickCurrentMemberships(activeSummaries);
   const candidates: ReminderCandidate[] = [];
 
   // 1. Expiry reminders, most urgent first.
@@ -81,8 +84,8 @@ export function selectReminderCandidates(input: ReminderSelectionInput): Reminde
   }
 
   // 2. Trial follow-ups for trials that ended on a previous day.
-  const peopleWithMembership = new Set(summaries.map((row) => row.person_id));
-  const trialPeople = people
+  const peopleWithMembership = new Set(activeSummaries.map((row) => row.person_id));
+  const trialPeople = activePeople
     .filter(
       (p) =>
         p.status === 'trial' &&

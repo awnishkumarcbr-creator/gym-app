@@ -22,7 +22,13 @@ export type WhatsAppTemplateContext = {
   gymName: string;
   planName?: string;
   endDate?: string;
+  newEndDate?: string;
+  date?: string;
+  amount?: number;
+  total?: number;
+  paid?: number;
   due?: number;
+  days?: number;
 };
 
 export type WhatsAppTemplateDef = {
@@ -40,7 +46,9 @@ export type WhatsAppTemplate = {
 const HI_DATE = (ctx: WhatsAppTemplateContext) => formatDate(ctx.endDate, 'hi');
 const EN_DATE = (ctx: WhatsAppTemplateContext) => formatDate(ctx.endDate, 'en');
 
-export const WHATSAPP_TEMPLATES: Record<MessageKind, Record<Lang, WhatsAppTemplateDef>> = {
+export type ApiMessageKind = Exclude<MessageKind, 'overdue'>;
+
+export const WHATSAPP_TEMPLATES: Record<ApiMessageKind, Record<Lang, WhatsAppTemplateDef>> = {
   // Sent right after a new inquiry is saved (public form or admin).
   // {{1}} = person's name, {{2}} = gym name
   welcome: {
@@ -124,6 +132,62 @@ export const WHATSAPP_TEMPLATES: Record<MessageKind, Record<Lang, WhatsAppTempla
       bodyParams: (ctx) => [ctx.name, ctx.planName ?? '', formatINR(ctx.due ?? 0), ctx.gymName],
     },
   },
+
+  // UTILITY template: Payment receipt sent after collecting a payment.
+  // {{1}} = name, {{2}} = amount, {{3}} = date, {{4}} = total, {{5}} = paid, {{6}} = due, {{7}} = gym name
+  payment_received: {
+    hi: {
+      name: 'gym_payment_received_hi',
+      languageCode: 'hi',
+      bodyParams: (ctx) => [
+        ctx.name,
+        formatINR(ctx.amount ?? 0),
+        formatDate(ctx.date, 'hi'),
+        formatINR(ctx.total ?? 0),
+        formatINR(ctx.paid ?? 0),
+        formatINR(Math.max(0, ctx.due ?? 0)),
+        ctx.gymName,
+      ],
+    },
+    en: {
+      name: 'gym_payment_received_en',
+      languageCode: 'en_US',
+      bodyParams: (ctx) => [
+        ctx.name,
+        formatINR(ctx.amount ?? 0),
+        formatDate(ctx.date, 'en'),
+        formatINR(ctx.total ?? 0),
+        formatINR(ctx.paid ?? 0),
+        formatINR(Math.max(0, ctx.due ?? 0)),
+        ctx.gymName,
+      ],
+    },
+  },
+
+  // UTILITY template: Membership extended confirmation.
+  // {{1}} = name, {{2}} = days, {{3}} = new end date, {{4}} = gym name
+  membership_extended: {
+    hi: {
+      name: 'gym_membership_extended_hi',
+      languageCode: 'hi',
+      bodyParams: (ctx) => [
+        ctx.name,
+        String(ctx.days ?? 0),
+        formatDate(ctx.newEndDate, 'hi'),
+        ctx.gymName,
+      ],
+    },
+    en: {
+      name: 'gym_membership_extended_en',
+      languageCode: 'en_US',
+      bodyParams: (ctx) => [
+        ctx.name,
+        String(ctx.days ?? 0),
+        formatDate(ctx.newEndDate, 'en'),
+        ctx.gymName,
+      ],
+    },
+  },
 };
 
 /** WhatsApp rejects newlines/tabs inside template parameters, so flatten them. */
@@ -135,7 +199,7 @@ function cleanParam(value: string): string {
 }
 
 export function buildWhatsAppTemplate(
-  kind: MessageKind,
+  kind: ApiMessageKind,
   lang: Lang,
   ctx: WhatsAppTemplateContext,
 ): WhatsAppTemplate {
@@ -151,3 +215,18 @@ export function buildWhatsAppTemplate(
 export function getGymName(): string {
   return process.env.GYM_NAME?.trim() || 'GymSathi';
 }
+
+/**
+ * Meta AUTHENTICATION category template (with copy-code button) for WhatsApp OTP.
+ * Only used when OTP_ENABLED="true".
+ */
+export const WHATSAPP_OTP_TEMPLATE: Record<Lang, { name: string; languageCode: string }> = {
+  hi: {
+    name: 'gym_otp_verification_hi',
+    languageCode: 'hi',
+  },
+  en: {
+    name: 'gym_otp_verification_en',
+    languageCode: 'en_US',
+  },
+};

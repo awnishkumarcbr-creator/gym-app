@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   WHATSAPP_TEMPLATES,
   buildWhatsAppTemplate,
+  type ApiMessageKind,
   type WhatsAppTemplateContext,
 } from '@/lib/whatsapp/config';
-import type { Lang, MessageKind } from '@/lib/types';
+import type { Lang } from '@/lib/types';
 
-const KINDS: MessageKind[] = [
+const KINDS: ApiMessageKind[] = [
   'welcome',
   'trial_followup',
   'expiry_5',

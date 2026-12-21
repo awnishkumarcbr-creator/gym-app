@@ -2,20 +2,22 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { CreditCard, Pencil, Plus } from 'lucide-react';
 import { formatINR } from '@/lib/date';
 import type { Plan } from '@/lib/types';
 import { useLanguage } from './LanguageProvider';
+import { useToast } from './ToastProvider';
 
 export function PlansManager({ plans }: { plans: Plan[] }) {
   const { t } = useLanguage();
   const router = useRouter();
+  const { showToast } = useToast();
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [name, setName] = useState('');
   const [months, setMonths] = useState('1');
   const [fee, setFee] = useState('');
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function startEdit(plan: Plan) {
@@ -23,7 +25,6 @@ export function PlansManager({ plans }: { plans: Plan[] }) {
     setName(plan.name);
     setMonths(String(plan.months));
     setFee(String(plan.fee));
-    setNotice(null);
     setError(null);
   }
 
@@ -38,7 +39,6 @@ export function PlansManager({ plans }: { plans: Plan[] }) {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
-    setNotice(null);
     setError(null);
 
     const url = editingId ? `/api/admin/plans/${editingId}` : '/api/admin/plans';
@@ -66,7 +66,7 @@ export function PlansManager({ plans }: { plans: Plan[] }) {
       }
 
       resetForm();
-      setNotice(t.plansPage.planSaved);
+      showToast(t.plansPage.planSaved);
       router.refresh();
     } catch {
       setError(t.common.errorGeneric);
@@ -78,24 +78,27 @@ export function PlansManager({ plans }: { plans: Plan[] }) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">{t.plansPage.title}</h1>
-        <p className="text-sm text-slate-600">{t.plansPage.subtitle}</p>
+        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          {t.plansPage.title}
+        </h1>
+        <p className="mt-0.5 text-sm text-slate-600">{t.plansPage.subtitle}</p>
       </div>
 
-      {notice && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-900">
-          {notice}
-        </div>
-      )}
-
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h2 className="text-base font-semibold text-slate-900">
-            {editingId ? t.plansPage.editPlan : t.plansPage.addPlan}
-          </h2>
+        <div className="gym-card p-5">
+          <div className="flex items-center gap-2">
+            {editingId ? (
+              <Pencil className="h-4 w-4 text-emerald-600" />
+            ) : (
+              <Plus className="h-4 w-4 text-emerald-600" />
+            )}
+            <h2 className="text-base font-bold text-slate-900">
+              {editingId ? t.plansPage.editPlan : t.plansPage.addPlan}
+            </h2>
+          </div>
 
           {error && (
-            <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+            <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
               {error}
             </div>
           )}
@@ -111,7 +114,7 @@ export function PlansManager({ plans }: { plans: Plan[] }) {
                 placeholder={t.plansPage.namePlaceholder}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="gym-input mt-1"
               />
             </div>
 
@@ -127,7 +130,7 @@ export function PlansManager({ plans }: { plans: Plan[] }) {
                   required
                   value={months}
                   onChange={(e) => setMonths(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                  className="gym-input mt-1"
                 />
               </div>
               <div>
@@ -141,7 +144,7 @@ export function PlansManager({ plans }: { plans: Plan[] }) {
                   required
                   value={fee}
                   onChange={(e) => setFee(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                  className="gym-input mt-1"
                 />
               </div>
             </div>
@@ -150,7 +153,7 @@ export function PlansManager({ plans }: { plans: Plan[] }) {
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="gym-btn-primary px-4 py-2.5 text-sm disabled:opacity-60"
               >
                 {saving ? t.common.saving : t.common.save}
               </button>
@@ -158,7 +161,7 @@ export function PlansManager({ plans }: { plans: Plan[] }) {
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="gym-btn-secondary px-4 py-2.5 text-sm"
                 >
                   {t.common.cancel}
                 </button>
@@ -169,44 +172,48 @@ export function PlansManager({ plans }: { plans: Plan[] }) {
 
         <div className="lg:col-span-2">
           {plans.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-              {t.plansPage.empty}
+            <div className="gym-card flex flex-col items-center justify-center gap-2 border-dashed p-10 text-center">
+              <CreditCard className="h-9 w-9 text-slate-300" />
+              <p className="text-sm font-medium text-slate-500">{t.plansPage.empty}</p>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">{t.plansPage.nameLabel}</th>
-                    <th className="px-4 py-3 font-semibold">{t.plansPage.monthsLabel}</th>
-                    <th className="px-4 py-3 text-right font-semibold">{t.plansPage.feeLabel}</th>
-                    <th className="px-4 py-3 text-right font-semibold">{t.common.actions}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {plans.map((plan) => (
-                    <tr key={plan.id} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-3 font-medium text-slate-900">{plan.name}</td>
-                      <td className="px-4 py-3 text-slate-600">
-                        {plan.months}{' '}
-                        {plan.months === 1 ? t.common.monthSingular : t.common.monthPlural}
-                      </td>
-                      <td className="px-4 py-3 text-right font-semibold text-slate-900">
-                        {formatINR(plan.fee)}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => startEdit(plan)}
-                          className="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                        >
-                          {t.common.edit}
-                        </button>
-                      </td>
+            <div className="gym-card overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+                  <thead className="sticky top-0 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                    <tr>
+                      <th className="px-4 py-3.5 font-semibold">{t.plansPage.nameLabel}</th>
+                      <th className="px-4 py-3.5 font-semibold">{t.plansPage.monthsLabel}</th>
+                      <th className="px-4 py-3.5 text-right font-semibold">{t.plansPage.feeLabel}</th>
+                      <th className="px-4 py-3.5 text-right font-semibold">{t.common.actions}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 bg-white">
+                    {plans.map((plan) => (
+                      <tr key={plan.id} className="hover:bg-slate-50/80">
+                        <td className="px-4 py-3.5 font-semibold text-slate-900">{plan.name}</td>
+                        <td className="px-4 py-3.5 text-slate-600">
+                          {plan.months}{' '}
+                          {plan.months === 1 ? t.common.monthSingular : t.common.monthPlural}
+                        </td>
+                        <td className="px-4 py-3.5 text-right font-bold text-emerald-700">
+                          {formatINR(plan.fee)}
+                        </td>
+                        <td className="px-4 py-3.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => startEdit(plan)}
+                            className="gym-btn-secondary min-h-[34px] px-3 py-1 text-xs"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                            {t.common.edit}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>

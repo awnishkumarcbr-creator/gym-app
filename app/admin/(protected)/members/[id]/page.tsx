@@ -1,5 +1,5 @@
-import { notFound } from 'next/navigation';
 import { MemberDetailView } from '@/components/MemberDetailView';
+import { notFound } from 'next/navigation';
 import { todayIST } from '@/lib/date';
 import { getMemberDetail, listPlans } from '@/lib/queries';
 import { isUuid } from '@/lib/validation';
@@ -17,11 +17,7 @@ export default async function AdminMemberDetailPage({
   }
 
   const today = todayIST();
-  const [detail, plans] = await Promise.all([
-    getMemberDetail(id),
-    listPlans(),
-  ]);
-
+  const [detail, plans] = await Promise.all([getMemberDetail(id), listPlans()]);
   if (!detail) {
     notFound();
   }
@@ -31,6 +27,8 @@ export default async function AdminMemberDetailPage({
       person={detail.person}
       memberships={detail.memberships}
       payments={detail.payments}
+      extensions={detail.extensions}
+      personChanges={detail.personChanges}
       messageLogs={detail.messageLogs}
       plans={plans}
       today={today}

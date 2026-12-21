@@ -100,3 +100,102 @@ export async function sendWhatsAppTemplate(
     return { ok: false, dryRun: false, status: 'failed', error };
   }
 }
+
+/**
+ * Send a WhatsApp AUTHENTICATION template (copy-code button) for OTP verification.
+ * With DRY_RUN=true: never calls Meta, and only prints the code in the server terminal
+ * when NODE_ENV === 'development'.
+ */
+export async function sendWhatsAppAuthTemplate(
+  toMobile: string,
+  template: { name: string; languageCode: string },
+  otpCode: string,
+  options: { dryRun?: boolean; fetchImpl?: typeof fetch } = {},
+): Promise<WhatsAppSendResult> {
+  const dryRun = options.dryRun ?? isDryRun();
+  const recipient = toWhatsAppRecipient(toMobile);
+
+  if (dryRun) {
+    if (process.env.NODE_ENV === 'development') {
+      console.info('[WhatsApp OTP DRY_RUN dev]', {
+        to: recipient,
+        template: template.name,
+        code: otpCode,
+      });
+    }
+    return { ok: true, dryRun: true, status: 'sent' };
+  }
+
+  const { token, phoneNumberId, apiVersion } = getWhatsAppEnv();
+  if (!token || !phoneNumberId) {
+    return {
+      ok: false,
+      dryRun: false,
+      status: 'failed',
+      error: 'Missing WHATSAPP_TOKEN or WHATSAPP_PHONE_NUMBER_ID',
+    };
+  }
+
+  const url = `https://graph.facebook.com/${apiVersion}/${phoneNumberId}/messages`;
+  const payload = {
+    messaging_product: 'whatsapp',
+    to: recipient,
+    type: 'template',
+    template: {
+      name: template.name,
+      language: { code: template.languageCode },
+      components: [
+        {
+          type: 'body',
+          parameters: [{ type: 'text', text: otpCode }],
+        },
+        {
+          type: 'button',
+          sub_type: 'url',
+          index: '0',
+          parameters: [{ type: 'text', text: otpCode }],
+        },
+      ],
+    },
+  };
+
+  const fetchImpl = options.fetchImpl ?? fetch;
+  try {
+    const res = await fetchImpl(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const json = (await res.json().catch(() => ({}))) as {
+      messages?: { id?: string }[];
+      error?: { message?: string };
+    };
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        dryRun: false,
+        status: 'failed',
+        error: json.error?.message || `HTTP ${res.status}`,
+      };
+    }
+
+    return {
+      ok: true,
+      dryRun: false,
+      status: 'sent',
+      messageId: json.messages?.[0]?.id,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      dryRun: false,
+      status: 'failed',
+      error: err instanceof Error ? err.message : 'Network error',
+    };
+  }
+}

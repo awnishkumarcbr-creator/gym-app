@@ -7,6 +7,8 @@
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
+import type { AdminRole } from './types';
+
 export const SESSION_TTL_SECONDS = 8 * 60 * 60; // 8 hours
 export const MIN_SESSION_SECRET_LENGTH = 32;
 
@@ -15,6 +17,8 @@ export type AdminSession = {
   email: string;
   iat: number; // issued at, unix seconds
   exp: number; // expires at, unix seconds
+  sv?: number; // session version for invalidating old sessions after password change
+  role?: AdminRole;
 };
 
 function base64Url(input: Buffer | string): string {
@@ -32,7 +36,7 @@ function assertSecret(secret: string): void {
 }
 
 export function signSessionToken(
-  admin: { id: string | number; email: string },
+  admin: { id: string | number; email: string; session_version?: number; role?: AdminRole },
   secret: string,
   nowMs: number = Date.now(),
   ttlSeconds: number = SESSION_TTL_SECONDS,
@@ -44,6 +48,8 @@ export function signSessionToken(
     email: admin.email,
     iat,
     exp: iat + ttlSeconds,
+    ...(typeof admin.session_version === 'number' ? { sv: admin.session_version } : {}),
+    ...(admin.role ? { role: admin.role } : {}),
   };
   const encoded = base64Url(JSON.stringify(payload));
   return `${encoded}.${sign(encoded, secret)}`;
